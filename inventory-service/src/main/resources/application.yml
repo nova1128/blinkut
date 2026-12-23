@@ -1,0 +1,14 @@
+server:
+  port: 8081
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory}
+    username: blinkut
+    password: ${DB_PASSWORD}
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+app:
+  jwt-secret: ${JWT_SECRET}
+  eval-enabled: ${EVAL_ENABLED:false}
+  internal-token: ${INTERNAL_TOKEN}
+  reservation-ttl-seconds: ${RESERVATION_TTL_SECONDS:120}

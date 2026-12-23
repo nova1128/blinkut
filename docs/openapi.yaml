@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info: { title: Blinkut Flash Sale API, version: 0.1.0 }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+security: [{ bearer: [] }]
+paths:
+  /api/eval/setup:
+    post:
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [store_id, product_id, stock, users]
+              properties:
+                store_id: { type: string }
+                product_id: { type: string }
+                stock: { type: integer, minimum: 0 }
+                users: { type: integer, minimum: 0, maximum: 10000 }
+      responses: { '200': { description: 'users: [{id, token}]' } }
+  /api/stores/{storeId}/products:
+    get:
+      parameters: [{ name: storeId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Products with stock } }
+  /api/cart/reserve:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [store_id, product_id, qty]
+              properties:
+                store_id: { type: string }
+                product_id: { type: string }
+                qty: { type: integer, minimum: 1, maximum: 10 }
+                allow_nearby: { type: boolean, default: false }
+      responses:
+        '200': { description: reservation_id }
+        '409': { description: Sold out }
+        '429': { description: Load shed, sends Retry-After }
+  /api/checkout:
+    post:
+      parameters: [{ name: Idempotency-Key, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: Order id and status } }
+  /api/payments/webhook:
+    post:
+      security: []
+      parameters: [{ name: X-Signature, in: header, required: true, schema: { type: string } }]
+      responses: { '200': { description: Accepted or duplicate } }
+  /api/orders/{id}:
+    get:
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Order status } }
+  /internal/reservations/{id}/confirm:
+    post:
+      security: []
+      description: Service-to-service, needs X-Internal-Token
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Confirmed }, '409': { description: Not active } }
+  /internal/reservations/{id}/release:
+    post:
+      security: []
+      description: Service-to-service, needs X-Internal-Token
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Released }, '409': { description: Already confirmed } }
+  /internal/stores/{storeId}/restock-suggestions:
+    get:
+      security: []
+      description: Operator endpoint, needs X-Internal-Token
+      parameters:
+        - { name: storeId, in: path, required: true, schema: { type: string } }
+        - { name: window_minutes, in: query, schema: { type: integer, default: 60 } }
+        - { name: cover_hours, in: query, schema: { type: integer, default: 4 } }
+      responses: { '200': { description: Suggested restock quantities } }
