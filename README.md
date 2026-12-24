@@ -7,7 +7,7 @@ Work in progress. Built with AI assistance.
     docker compose up --build
 
 ## Try it
-    curl -X POST localhost:8081/api/eval/setup -H 'Content-Type: application/json' \
+    curl -X POST localhost/api/eval/setup -H 'Content-Type: application/json' \
       -d '{"store_id":"s1","product_id":"p1","stock":100,"users":2}'
 
 ## Done
@@ -16,8 +16,15 @@ Work in progress. Built with AI assistance.
 - Bonus: nearest-store fulfilment (`"allow_nearby": true`) and restock suggestions
 
 ## Reserve
-    curl -X POST localhost:8081/api/cart/reserve -H "Authorization: Bearer $TOKEN" \
+    curl -X POST localhost/api/cart/reserve -H "Authorization: Bearer $TOKEN" \
       -H 'Content-Type: application/json' -d '{"store_id":"s1","product_id":"p1","qty":1}'
 
 ## Restock suggestions
-    curl localhost:8081/internal/stores/s1/restock-suggestions -H "X-Internal-Token: $INTERNAL_TOKEN"
+    curl localhost/internal/stores/s1/restock-suggestions -H "X-Internal-Token: $INTERNAL_TOKEN"
+
+## Checkout
+    curl -X POST localhost/api/checkout -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: k1' \
+      -H 'Content-Type: application/json' -d '{"reservation_id":"..."}'
+
+Order states: PENDING_PAYMENT -> PAID -> CONFIRMED, or CANCELLING -> CANCELLED. Late payments go through REFUND_PENDING to REFUNDED (mock refund).
+Webhook body: `{"event_id": "...", "order_id": "...", "status": "SUCCEEDED|FAILED"}`

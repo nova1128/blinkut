@@ -1,0 +1,22 @@
+server:
+  port: 8082
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory?currentSchema=checkout}
+    username: blinkut
+    password: ${DB_PASSWORD}
+    hikari:
+      schema: checkout
+  flyway:
+    schemas: checkout
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+app:
+  jwt-secret: ${JWT_SECRET}
+  internal-token: ${INTERNAL_TOKEN}
+  inventory-url: ${INVENTORY_URL:http://localhost:8081}
+  webhook-secret: ${PAYMENT_WEBHOOK_SECRET:whsec_aiopen_r2_test}
+  webhook-url: ${PAYMENT_WEBHOOK_URL:http://localhost:8082/api/payments/webhook}
+  payment-failure-rate: ${PAYMENT_FAILURE_RATE:0.1}
+  payment-timeout-seconds: ${PAYMENT_TIMEOUT_SECONDS:90}
+  worker-delay-ms: 500

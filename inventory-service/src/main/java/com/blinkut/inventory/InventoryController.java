@@ -51,6 +51,16 @@ public class InventoryController {
                 Boolean.TRUE.equals(r.allowNearby()), orNew(correlationId));
     }
 
+    @GetMapping("/internal/reservations/{id}")
+    public Map<String, Object> reservation(
+            @PathVariable UUID id,
+            @RequestHeader(value = "X-Internal-Token", required = false) String token) {
+        requireInternal(token);
+        return db.queryForList("SELECT user_id, status FROM reservation WHERE id = ?", id)
+                .stream().findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
     @PostMapping("/internal/reservations/{id}/confirm")
     public void confirm(@PathVariable UUID id,
                         @RequestHeader(value = "X-Internal-Token", required = false) String token,
