@@ -59,6 +59,12 @@ public class InventoryService {
         return new Reservation(id, chosen, expires.toString());
     }
 
+    /** Announces a seeded stock level. Call inside the seeding transaction. */
+    public void announceSeed(String storeId, String productId, String correlationId) {
+        Held h = new Held(storeId, productId, 0);
+        publish("StockSeeded", null, h, addStock(h, 0), correlationId, null);
+    }
+
     /** Idempotent. 409 if the reservation expired or was released. */
     @Transactional
     public void confirm(UUID id, String correlationId) {

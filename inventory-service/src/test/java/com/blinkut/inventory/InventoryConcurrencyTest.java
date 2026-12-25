@@ -21,6 +21,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest(properties = {
         "app.jwt-secret=test-secret-test-secret-test-secret",
         "app.internal-token=test-internal-token",
+        "app.relay-enabled=false",
         "spring.datasource.password=unused"})
 class InventoryConcurrencyTest {
     @Container

@@ -17,13 +17,16 @@ services:
   redpanda:
     restart: unless-stopped
     image: redpandadata/redpanda:v24.2.7
-    command: redpanda start --mode dev-container --smp 1 --kafka-addr 0.0.0.0:9092 --advertise-kafka-addr redpanda:9092
+    command: redpanda start --mode dev-container --smp 1 --kafka-addr 0.0.0.0:9092 --advertise-kafka-addr redpanda:9092 --memory 512M
+    volumes: [redpanda:/var/lib/redpanda/data]
   inventory:
     build: { context: ., args: { SERVICE: inventory-service } }
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/inventory
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      JAVA_TOOL_OPTIONS: -Xmx384m
       JWT_SECRET: ${JWT_SECRET}
       EVAL_ENABLED: ${EVAL_ENABLED:-false}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
@@ -35,6 +38,8 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/inventory?currentSchema=checkout
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      JAVA_TOOL_OPTIONS: -Xmx384m
       JWT_SECRET: ${JWT_SECRET}
       INTERNAL_TOKEN: ${INTERNAL_TOKEN}
       INVENTORY_URL: http://inventory:8081
@@ -42,11 +47,36 @@ services:
       PAYMENT_FAILURE_RATE: ${PAYMENT_FAILURE_RATE:-0.1}
     depends_on:
       postgres: { condition: service_healthy }
+  catalog:
+    build: { context: ., args: { SERVICE: catalog-service } }
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inventory
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      REDIS_HOST: redis
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    depends_on:
+      postgres: { condition: service_healthy }
+      redpanda: { condition: service_started }
+  notification:
+    build: { context: ., args: { SERVICE: notification-service } }
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/inventory
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KAFKA_BOOTSTRAP: redpanda:9092
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    depends_on:
+      postgres: { condition: service_healthy }
+      redpanda: { condition: service_started }
   proxy:
     image: nginx:1.27
     restart: unless-stopped
     volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
     ports: ["80:80"]
-    depends_on: [inventory, checkout]
+    depends_on: [inventory, checkout, catalog]
 volumes:
   pgdata:
+  redpanda:

@@ -28,3 +28,8 @@ Work in progress. Built with AI assistance.
 
 Order states: PENDING_PAYMENT -> PAID -> CONFIRMED, or CANCELLING -> CANCELLED. Late payments go through REFUND_PENDING to REFUNDED (mock refund).
 Webhook body: `{"event_id": "...", "order_id": "...", "status": "SUCCEEDED|FAILED"}`
+
+## Catalog and events
+    curl localhost/api/stores/s1/products
+    curl -X POST localhost/internal/catalog/replay -H "X-Internal-Token: $INTERNAL_TOKEN"
+    curl -X POST localhost/internal/catalog/dead-letters/replay -H "X-Internal-Token: $INTERNAL_TOKEN"

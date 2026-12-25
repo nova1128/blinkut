@@ -23,7 +23,10 @@ public class EvalController {
     private final JdbcTemplate db;
     private final JwtService jwt;
 
-    public EvalController(JdbcTemplate db, JwtService jwt) {
+    private final InventoryService inventory;
+
+    public EvalController(JdbcTemplate db, JwtService jwt, InventoryService inventory) {
+        this.inventory = inventory;
         this.db = db;
         this.jwt = jwt;
     }
@@ -43,6 +46,7 @@ public class EvalController {
                 """, r.storeId(), r.productId(), r.stock());
         db.update("DELETE FROM reservation WHERE store_id = ? AND product_id = ?",
                 r.storeId(), r.productId());
+        inventory.announceSeed(r.storeId(), r.productId(), "seed-" + UUID.randomUUID());
 
         List<User> users = IntStream.range(0, r.users()).mapToObj(i -> {
             String id = UUID.randomUUID().toString();
