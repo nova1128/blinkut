@@ -24,7 +24,7 @@ def parse_at(value):
 
 def metrics(at):
     queries = {
-        "requests_by_status": 'sum by (job,uri,status) (increase(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))',
+        "request_counts_last_5_minutes": 'sum by (job,uri,status) (increase(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))',
         "p95_seconds": 'histogram_quantile(0.95, sum by (job,le) (rate(http_server_requests_seconds_bucket[5m])))',
         "services_up": "up",
     }
