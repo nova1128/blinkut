@@ -23,16 +23,18 @@ public class InventoryController {
     record ReserveRequest(String storeId, String productId, int qty, Boolean allowNearby) {}
 
     private final InventoryService inventory;
+    private final Admission admission;
     private final JwtService jwt;
     private final JdbcTemplate db;
     private final byte[] internalToken;
 
-    public InventoryController(InventoryService inventory, JwtService jwt, JdbcTemplate db,
+    public InventoryController(InventoryService inventory, JwtService jwt, JdbcTemplate db, Admission admission,
                                @Value("${app.internal-token}") String internalToken) {
         if (internalToken.length() < 16) {
             throw new IllegalStateException("INTERNAL_TOKEN must be at least 16 characters");
         }
         this.inventory = inventory;
+        this.admission = admission;
         this.jwt = jwt;
         this.db = db;
         this.internalToken = internalToken.getBytes(StandardCharsets.UTF_8);
@@ -47,8 +49,9 @@ public class InventoryController {
         if (r.storeId() == null || r.productId() == null || r.qty() < 1 || r.qty() > 10) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid reserve request");
         }
-        return inventory.reserve(user, r.storeId(), r.productId(), r.qty(),
-                Boolean.TRUE.equals(r.allowNearby()), orNew(correlationId));
+        return admission.run(user, r.storeId(), r.productId(), () -> inventory.reserve(
+                user, r.storeId(), r.productId(), r.qty(),
+                Boolean.TRUE.equals(r.allowNearby()), orNew(correlationId)));
     }
 
     @GetMapping("/internal/reservations/{id}")

@@ -21,8 +21,12 @@ services:
     volumes: [redpanda:/var/lib/redpanda/data]
   inventory:
     build: { context: ., args: { SERVICE: inventory-service } }
+    volumes: [logs:/logs]
     restart: unless-stopped
     environment:
+      REDIS_HOST: redis
+      WAITING_ROOM_SLOTS: ${WAITING_ROOM_SLOTS:-200}
+      LOG_FILE: /logs/inventory.log
       DB_URL: jdbc:postgresql://postgres:5432/inventory
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: redpanda:9092
@@ -34,8 +38,10 @@ services:
       postgres: { condition: service_healthy }
   checkout:
     build: { context: ., args: { SERVICE: checkout-service } }
+    volumes: [logs:/logs]
     restart: unless-stopped
     environment:
+      LOG_FILE: /logs/checkout.log
       DB_URL: jdbc:postgresql://postgres:5432/inventory?currentSchema=checkout
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: redpanda:9092
@@ -49,8 +55,10 @@ services:
       postgres: { condition: service_healthy }
   catalog:
     build: { context: ., args: { SERVICE: catalog-service } }
+    volumes: [logs:/logs]
     restart: unless-stopped
     environment:
+      LOG_FILE: /logs/catalog.log
       DB_URL: jdbc:postgresql://postgres:5432/inventory
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: redpanda:9092
@@ -62,8 +70,10 @@ services:
       redpanda: { condition: service_started }
   notification:
     build: { context: ., args: { SERVICE: notification-service } }
+    volumes: [logs:/logs]
     restart: unless-stopped
     environment:
+      LOG_FILE: /logs/notification.log
       DB_URL: jdbc:postgresql://postgres:5432/inventory
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       KAFKA_BOOTSTRAP: redpanda:9092
@@ -71,12 +81,43 @@ services:
     depends_on:
       postgres: { condition: service_healthy }
       redpanda: { condition: service_started }
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    restart: unless-stopped
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro", promdata:/prometheus]
+  grafana:
+    image: grafana/grafana:11.2.0
+    restart: unless-stopped
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${INTERNAL_TOKEN}
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/dashboards/red.json
+    volumes:
+      - ./deploy/grafana/datasource.yml:/etc/grafana/provisioning/datasources/ds.yml:ro
+      - ./deploy/grafana/dashboards.yml:/etc/grafana/provisioning/dashboards/d.yml:ro
+      - ./deploy/grafana/red.json:/etc/dashboards/red.json:ro
+  copilot:
+    image: python:3.12-slim
+    restart: unless-stopped
+    command: python -u /app/copilot.py
+    volumes: ["./copilot:/app:ro", "logs:/logs:ro"]
+    environment:
+      PROMETHEUS_URL: http://prometheus:9090
+      LOG_DIR: /logs
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.8-flash}
+      LLM_URL: ${LLM_URL:-https://generativelanguage.googleapis.com/v1beta/openai/chat/completions}
   proxy:
     image: nginx:1.27
     restart: unless-stopped
     volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
     ports: ["80:80"]
-    depends_on: [inventory, checkout, catalog]
+    depends_on: [inventory, checkout, catalog, grafana, copilot]
 volumes:
   pgdata:
+  logs:
+  promdata:
   redpanda:

@@ -18,3 +18,24 @@ spring:
       auto-offset-reset: earliest
     listener:
       concurrency: 3
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+logging:
+  file:
+    name: ${LOG_FILE:target/notification.log}
+  structured:
+    format:
+      file: ecs
+      console: ecs
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 2
+      total-size-cap: 100MB

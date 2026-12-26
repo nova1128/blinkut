@@ -1,12 +1,20 @@
 server:
   port: 8081
 spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      timeout: 200ms
+      connect-timeout: 200ms
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory}
     username: blinkut
     password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 30
+      connection-timeout: 1000
   jackson:
     property-naming-strategy: SNAKE_CASE
 app:
@@ -14,3 +22,26 @@ app:
   eval-enabled: ${EVAL_ENABLED:false}
   internal-token: ${INTERNAL_TOKEN}
   reservation-ttl-seconds: ${RESERVATION_TTL_SECONDS:120}
+  waiting-room-slots: ${WAITING_ROOM_SLOTS:200}
+  user-rate-per-second: ${USER_RATE_PER_SECOND:10}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+logging:
+  file:
+    name: ${LOG_FILE:target/inventory.log}
+  structured:
+    format:
+      file: ecs
+      console: ecs
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 2
+      total-size-cap: 100MB

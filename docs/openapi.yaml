@@ -75,3 +75,11 @@ paths:
         - { name: window_minutes, in: query, schema: { type: integer, default: 60 } }
         - { name: cover_hours, in: query, schema: { type: integer, default: 4 } }
       responses: { '200': { description: Suggested restock quantities } }
+  /ops/ask:
+    get:
+      security: []
+      description: AI ops copilot
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: at, in: query, description: 'HH:MM IST or ISO-8601', schema: { type: string } }
+      responses: { '200': { description: Answer with the metrics and log evidence } }

@@ -1,6 +1,8 @@
 # Blinkut Flash Sale
 
-Work in progress. Built with AI assistance.
+Zero-oversell flash-sale backend. Built with AI assistance.
+
+Live: http://20.2.88.3 ([dashboard](http://20.2.88.3/grafana/d/red), [ops copilot](http://20.2.88.3/ops/))
 
 ## Run
     cp .env.example .env   # then edit the secrets
@@ -33,3 +35,11 @@ Webhook body: `{"event_id": "...", "order_id": "...", "status": "SUCCEEDED|FAILE
     curl localhost/api/stores/s1/products
     curl -X POST localhost/internal/catalog/replay -H "X-Internal-Token: $INTERNAL_TOKEN"
     curl -X POST localhost/internal/catalog/dead-letters/replay -H "X-Internal-Token: $INTERNAL_TOKEN"
+
+## Load test
+    sudo docker run --rm -i --network host -e BASE_URL=http://localhost grafana/k6:0.54.0 run - < loadtest/flash.js
+
+Results: not yet recorded.
+
+## Chaos test
+    bash loadtest/chaos.sh
