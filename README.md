@@ -12,17 +12,14 @@ Live: http://20.2.88.3 ([dashboard](http://20.2.88.3/grafana/d/red), [ops copilo
     curl -X POST localhost/api/eval/setup -H 'Content-Type: application/json' \
       -d '{"store_id":"s1","product_id":"p1","stock":100,"users":2}'
 
-## Done
-- Database schema, eval setup hook, API and event contracts
-- Reserve, confirm, release and TTL expiry, with a concurrency test
-- Bonus: nearest-store fulfilment (`"allow_nearby": true`) and restock suggestions
+## Bonus features
+- **Nearest-store fulfilment:** send `"allow_nearby": true` to reserve. Demo stores with locations: `s1`, `s2`, `s3`.
+  Seed `s1` with 0 and `s2` with 5 of a product, reserve from `s1`, and the response shows `"store_id": "s2"`.
+- **Restock suggestions:** `GET /api/stores/s1/restock-suggestions`, from confirmed sales in the last hour.
 
 ## Reserve
     curl -X POST localhost/api/cart/reserve -H "Authorization: Bearer $TOKEN" \
       -H 'Content-Type: application/json' -d '{"store_id":"s1","product_id":"p1","qty":1}'
-
-## Restock suggestions
-    curl localhost/internal/stores/s1/restock-suggestions -H "X-Internal-Token: $INTERNAL_TOKEN"
 
 ## Checkout
     curl -X POST localhost/api/checkout -H "Authorization: Bearer $TOKEN" -H 'Idempotency-Key: k1' \

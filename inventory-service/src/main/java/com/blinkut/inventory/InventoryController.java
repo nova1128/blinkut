@@ -104,6 +104,12 @@ public class InventoryController {
                 """, window, window, cover, storeId, window);
     }
 
+    /** Public, read-only view of the restock suggestions (last 60 minutes, 4 hours of cover). */
+    @GetMapping("/api/stores/{storeId}/restock-suggestions")
+    public List<Map<String, Object>> publicRestock(@PathVariable String storeId) {
+        return restock(storeId, new String(internalToken, StandardCharsets.UTF_8), 60, 4);
+    }
+
     private void requireInternal(String token) {
         if (token == null || !MessageDigest.isEqual(internalToken, token.getBytes(StandardCharsets.UTF_8))) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);

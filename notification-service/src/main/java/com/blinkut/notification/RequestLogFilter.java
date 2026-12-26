@@ -23,12 +23,14 @@ public class RequestLogFilter extends OncePerRequestFilter {
         if (cid == null || cid.length() > 100) cid = UUID.randomUUID().toString();
         long start = System.nanoTime();
         MDC.put("correlation_id", cid);
+        boolean failed = true;
         try {
             chain.doFilter(req, res);
+            failed = false;
         } finally {
             if (!req.getRequestURI().startsWith("/actuator")) {
                 log.info("method={} path={} status={} duration_ms={}", req.getMethod(),
-                        req.getRequestURI(), res.getStatus(), (System.nanoTime() - start) / 1_000_000);
+                        req.getRequestURI(), failed ? 500 : res.getStatus(), (System.nanoTime() - start) / 1_000_000);
             }
             MDC.remove("correlation_id");
         }

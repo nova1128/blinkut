@@ -83,3 +83,18 @@ paths:
         - { name: q, in: query, schema: { type: string } }
         - { name: at, in: query, description: 'HH:MM IST or ISO-8601', schema: { type: string } }
       responses: { '200': { description: Answer with the metrics and log evidence } }
+  /api/stores/{storeId}/restock-suggestions:
+    get:
+      security: []
+      parameters: [{ name: storeId, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Suggested restock quantities from recent sales } }
+  /internal/catalog/replay:
+    post:
+      security: []
+      description: Rebuild the read model from events, needs X-Internal-Token
+      responses: { '200': { description: Number of events replayed } }
+  /internal/catalog/dead-letters/replay:
+    post:
+      security: []
+      description: Retry dead-lettered events, needs X-Internal-Token
+      responses: { '200': { description: Replayed and failed counts } }
