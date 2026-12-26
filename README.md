@@ -39,7 +39,7 @@ Webhook body: `{"event_id": "...", "order_id": "...", "status": "SUCCEEDED|FAILE
 ## Load test
     sudo docker run --rm -i --network host -e BASE_URL=http://localhost grafana/k6:0.54.0 run - < loadtest/flash.js
 
-Results: not yet recorded.
+Results (k6 on the same 2 vCPU, 8 GB VM as the app; target 500 req/s for 60 s): 484.5 req/s, p95 821 ms, 0.00% errors, 896 dropped iterations, 500 of 500 units reserved, oversell 0.
 
 ## Chaos test
     bash loadtest/chaos.sh
