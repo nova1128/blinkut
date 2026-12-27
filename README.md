@@ -4,7 +4,7 @@ A flash-sale inventory and checkout backend built to never oversell. Built with 
 
 | | |
 |---|---|
-| Live | http://20.2.88.3 |
+| Live | https://blinkut-nova.eastasia.cloudapp.azure.com/ |
 | Dashboard | http://20.2.88.3/grafana/d/red |
 | AI ops copilot | http://20.2.88.3/ops/ |
 
