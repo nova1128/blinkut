@@ -108,7 +108,7 @@ Payment succeeding while the reservation expires. Both paths need the `HELD` sta
 
 ## Known limits
 - One VM, no replication or backups.
-- HTTP only, no TLS.
+- TLS ends at Caddy; traffic inside the VM is plain HTTP.
 - The eval hook is public while enabled.
 - The dashboard and copilot are open to anyone, including log excerpts.
 - Checkout publishes no events of its own.
